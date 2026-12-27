@@ -4,7 +4,9 @@ Mục tiêu là giải thích được hành trình của một thao tác từ t
 
 AI viết và kiểm thử mã nguồn. Người học tập trung vào vận hành, tìm điểm nghẽn và đánh giá các quyết định kỹ thuật qua số liệu. [Giai đoạn 2 rút gọn](ROADMAP.md#go-cho-vận-hành) dùng ba tình huống thực tế.
 
-## Kiến trúc đích
+## Kiến trúc đích · Microservices
+
+[Task Service](backend/README.md) chạy local bằng Go, sở hữu task cha và con. Giai đoạn 8–9 tách các dịch vụ theo nghiệp vụ để triển khai độc lập và thử lỗi mạng. Thông báo là ứng viên tách riêng.
 
 Trình duyệt → Next.js (UI) → NestJS (BFF/API Gateway) → Go (nghiệp vụ) → PostgreSQL.
 
@@ -16,6 +18,28 @@ Xem [quyết định kiến trúc](docs/decisions/README.md), [lộ trình](ROAD
 
 - GitHub [HiuTV/PersonalTask](https://github.com/HiuTV/PersonalTask)
 - Tên miền Cloudflare `hiutinmin.space`
+
+## [Tổng kết Giai đoạn 3 · Task Service trong RAM](exercises/phase-03/README.md)
+
+## Giai đoạn 3 – Bài 5
+
+[Lọc, tìm kiếm, sắp xếp và phân trang](exercises/phase-03/lesson-05/README.md) · Đo chi phí trả 20 dòng từ 100.000 task.
+
+## Giai đoạn 3 – Bài 4
+
+[Validation, lỗi và log](exercises/phase-03/lesson-04/README.md) · Đã tổng kết.
+
+## Giai đoạn 3 – Bài 3
+
+[Task CRUD trên loopback](exercises/phase-03/lesson-03/README.md) · Đã chốt hướng thông báo bất đồng bộ theo ADR 005.
+
+## Giai đoạn 3 – Bài 2
+
+[Kiến trúc Go và xử lý xung đột](exercises/phase-03/lesson-02/README.md) · Đã chọn tự mở lại cha.
+
+## Giai đoạn 3 – Bài 1
+
+[Yêu cầu và hợp đồng Task API](exercises/phase-03/lesson-01/README.md) · Đã chốt phạm vi và quy tắc B2.
 
 ## Giai đoạn 2 – Bài 3
 
