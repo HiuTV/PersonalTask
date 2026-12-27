@@ -1,0 +1,8 @@
+# Quyết định đã thống nhất
+
+| ADR | Quyết định và lý do | Đánh đổi và điểm xem xét lại |
+|---|---|---|
+| 001 | Next.js dựng UI. NestJS làm BFF tổng hợp dữ liệu cho màn hình và định tuyến đến Go. Go giữ quy tắc nghiệp vụ và quyền sở hữu. | Thêm một chặng mạng. Đo độ trễ và tránh lặp logic giữa Next.js, NestJS và Go. |
+| 002 | Học SQL trên PostgreSQL local rồi dùng Supabase PostgreSQL. Chỉ backend Go truy cập DB. | Trước khi chuyển cần kiểm tra migration, TLS, giới hạn kết nối, quyền và chi phí. |
+| 003 | Thử xác thực Go với tài khoản giả ở local để hiểu session. Production dùng Firebase Auth. Go xác minh ID token bằng Firebase Admin SDK và lấy UID từ token đã xác minh. | Hai cách xác thực cần kiểm thử riêng. Loại bỏ đường đăng nhập thử nghiệm khỏi bản triển khai. |
+| 004 | Ban đầu các module nghiệp vụ cùng chạy trong một tiến trình Go. Tách dần thành microservices sau khi hiểu ranh giới dữ liệu. | Khi tách cần xử lý timeout, lỗi mạng và tính nhất quán. Đánh giá nhu cầu triển khai độc lập của từng module. |
