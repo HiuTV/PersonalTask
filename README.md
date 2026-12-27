@@ -17,6 +17,18 @@ Xem [quyết định kiến trúc](docs/decisions/README.md), [lộ trình](ROAD
 - GitHub [HiuTV/PersonalTask](https://github.com/HiuTV/PersonalTask)
 - Tên miền Cloudflare `hiutinmin.space`
 
+## Giai đoạn 2 – Bài 3
+
+[Đánh giá tối ưu bằng benchmark và CPU profile](exercises/phase-02/lesson-03/README.md) · Đã tổng kết.
+
+## Giai đoạn 2 – Bài 2
+
+[API chậm, timeout và giới hạn tải](exercises/phase-02/lesson-02/README.md) · Đã tổng kết.
+
+## Giai đoạn 2 – Bài 1
+
+[Cùng 404, sửa ở đâu?](exercises/phase-02/lesson-01/README.md) · Đã tổng kết.
+
 ## Giai đoạn 1 – Bài 4
 
 [Theo dấu request và khoanh vùng lỗi](exercises/phase-01/lesson-04/README.md) · Đã tổng kết. Còn thực hành DevTools trên laptop.
