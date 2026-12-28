@@ -64,3 +64,24 @@ func (s *Store) Update(_ context.Context, _ int, f func(task.Records) error) err
 	defer s.mu.Unlock()
 	return f(&s.data)
 }
+
+func (s *Store) Summary(_ context.Context) (task.Summary, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var counts task.Summary
+	for _, t := range s.data.items {
+		if t.DeletedAt != nil {
+			continue
+		}
+		counts.Total++
+		switch t.Status {
+		case "todo":
+			counts.Todo++
+		case "in_progress":
+			counts.InProgress++
+		case "done":
+			counts.Done++
+		}
+	}
+	return counts, nil
+}

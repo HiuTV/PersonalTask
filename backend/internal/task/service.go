@@ -34,8 +34,16 @@ var (
 	NotDeleted    = errors.New("task_not_deleted")
 )
 
+type Summary struct {
+	Total      int `json:"total"`
+	Todo       int `json:"todo"`
+	InProgress int `json:"in_progress"`
+	Done       int `json:"done"`
+}
+
 // Update runs a single operation under a memory lock or database transaction.
 type Store interface {
+	Summary(context.Context) (Summary, error)
 	Get(context.Context, int) (Task, error)
 	List(context.Context, Query) (Page, error)
 	Update(context.Context, int, func(Records) error) error

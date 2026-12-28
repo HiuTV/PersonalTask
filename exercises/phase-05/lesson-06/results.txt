@@ -1,0 +1,31 @@
+Tab A
+Cookie tại /demo/state: có
+Cookie tại /outside: không
+JavaScript đọc được cookie: không
+localStorage: tím
+sessionStorage: nháp WAN
+
+Tab B before refresh
+Cookie tại /demo/state: có
+Cookie tại /outside: không
+JavaScript đọc được cookie: không
+localStorage: tím
+sessionStorage: trống
+
+Tab B after refresh
+Cookie tại /demo/state: không
+Cookie tại /outside: không
+JavaScript đọc được cookie: không
+localStorage: tím
+sessionStorage: trống
+
+Lần 1 · fetch 200 · v1
+Lần 2 · fetch 200 · v1
+Lần 3 · fetch 200 · v2
+
+If-None-Match=None current="v1"
+"GET /demo/version HTTP/1.1" 200 -
+If-None-Match='"v1"' current="v1"
+"GET /demo/version HTTP/1.1" 304 -
+If-None-Match='"v1"' current="v2"
+"GET /demo/version HTTP/1.1" 200 -

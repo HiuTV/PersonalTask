@@ -170,3 +170,16 @@ func (s *Store) List(ctx context.Context, q task.Query) (task.Page, error) {
 	}
 	return page, dbError(rows.Err())
 }
+
+func (s *Store) Summary(ctx context.Context) (task.Summary, error) {
+	ctx, cancel := context.WithTimeout(ctx, s.Timeout)
+	defer cancel()
+	var counts task.Summary
+	err := s.Pool.QueryRow(ctx, `SELECT count(*),
+ count(*) FILTER (WHERE status='todo'),
+ count(*) FILTER (WHERE status='in_progress'),
+ count(*) FILTER (WHERE status='done')
+ FROM task.tasks WHERE owner_id=$1 AND deleted_at IS NULL`, s.Owner).
+		Scan(&counts.Total, &counts.Todo, &counts.InProgress, &counts.Done)
+	return counts, dbError(err)
+}

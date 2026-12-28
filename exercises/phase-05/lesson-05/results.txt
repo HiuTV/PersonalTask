@@ -1,0 +1,19 @@
+TypeError · Failed to fetch
+Đối chiếu Console, Network và log Go.
+TypeError · Failed to fetch
+Đối chiếu Console, Network và log Go.
+HTTP 200 · Kiểm tra WAN · todo
+Request ID: 987e4729831118628fff3dab8b5e79bc
+HTTP 200 · Kiểm tra WAN · done
+Request ID: b0e820f6de56ea471dea63f941154666
+HTTP 404 · task_not_found
+Request ID: 464c5299ee257647067df0c4dc1fad90
+
+2026/12/28 23:10:18 Lab API on 127.0.0.1:8085, allowed origin http://127.0.0.1:8055
+2026/12/28 23:10:20 INFO request request_id=eb18f03f1fe4227f48f0ae5ca14532ac method=GET route="GET /api/tasks/{id}" status=200 reason="" duration_us=250
+2026/12/28 23:10:20 INFO request request_id=84f6acd30fa8f19ed43912693024c971 method=OPTIONS route=/api/tasks/{id} status=405 reason=method_not_allowed duration_us=93
+2026/12/28 23:10:20 INFO request request_id=987e4729831118628fff3dab8b5e79bc method=GET route="GET /api/tasks/{id}" status=200 reason="" duration_us=76
+2026/12/28 23:10:20 preflight PATCH /api/tasks/1 headers=content-type -> 204
+2026/12/28 23:10:20 INFO request request_id=b0e820f6de56ea471dea63f941154666 method=PATCH route="PATCH /api/tasks/{id}" status=200 reason="" duration_us=70
+2026/12/28 23:10:20 INFO request request_id=464c5299ee257647067df0c4dc1fad90 method=GET route="GET /api/tasks/{id}" status=404 reason=task_not_found duration_us=15
+2026/12/28 23:10:20 INFO request request_id=6377833983130affe8ed7f4ac5ff1aee method=GET route="GET /api/tasks/{id}" status=200 reason="" duration_us=43

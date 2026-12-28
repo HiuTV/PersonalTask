@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Từ HTML đến DOM · Bài 5.1</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f1f5f4;color:#153334;font:16px/1.55 system-ui,sans-serif}
+main {max-width:760px;margin:7vh auto;padding:20px}
+small {color:#14695e;font-weight:700;letter-spacing:.12em}
+h1 {font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;margin:10px 0}
+p {color:#486465;margin:0 0 22px}
+article {padding:24px;background:white;border:1px solid #cfdedd;border-radius:20px}
+label {display:flex;align-items:center;gap:14px;cursor:pointer;min-height:48px;font-size:20px;font-weight:650}
+input {width:24px;height:24px;accent-color:#087565;flex-shrink:0}
+article[data-status="done"] strong {text-decoration:line-through;color:#537170}
+section {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+section div {border-radius:12px;padding:16px;background:#eff3f6}
+section div:last-child {background:#dcf6eb;color:#095e50}
+code {display:block;font-size:15px;margin-top:10px;overflow-wrap:anywhere}
+button {background:#153334;color:white;font:inherit;border:0;padding:11px 18px;border-radius:10px;cursor:pointer}
+button:hover {background:#235451}
+footer {margin-top:20px;color:#486465;font-size:14px}
+@media(max-width:540px){section{grid-template-columns:1fr}article{padding:16px}main{margin:2vh auto}}
+</style>
+<main>
+  <small>WEB LEARNING · 05 / 01</small>
+  <h1>Từ HTML đến DOM</h1>
+  <p>Đánh dấu công việc đã xong và so sánh hai giá trị bên dưới.</p>
+  <article data-status="todo">
+    <label><input type="checkbox" autocomplete="off"><strong>Kiểm tra WAN</strong></label>
+    <section>
+      <div>HTML ban đầu<code id="initial"></code></div>
+      <div>DOM hiện tại<code id="current" aria-live="polite"></code></div>
+    </section>
+    <button type="button">Tải lại trang</button>
+  </article>
+  <footer>Dữ liệu mẫu chỉ tồn tại trong trang này. Thao tác ở đây không ghi vào PostgreSQL.</footer>
+</main>
+<script>
+const card = document.querySelector('article');
+const checkbox = document.querySelector('input');
+const current = document.querySelector('#current');
+function render() {
+  card.dataset.status = checkbox.checked ? 'done' : 'todo';
+  current.textContent = 'data-status="' + card.dataset.status + '"';
+}
+document.querySelector('#initial').textContent = 'data-status="' + card.dataset.status + '"';
+checkbox.checked = false;
+render();
+checkbox.addEventListener('change', render);
+document.querySelector('button').addEventListener('click', () => location.reload());
+</script>
+</html>

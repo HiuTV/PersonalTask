@@ -8,9 +8,9 @@ AI viết và kiểm thử mã nguồn. Người học tập trung vào vận h�
 
 [Task Service](backend/README.md) chạy local bằng Go, sở hữu task cha và con. Giai đoạn 8–9 tách các dịch vụ theo nghiệp vụ để triển khai độc lập và thử lỗi mạng. Thông báo là ứng viên tách riêng.
 
-Trình duyệt → Next.js (UI) → NestJS (BFF/API Gateway) → Go (nghiệp vụ) → PostgreSQL.
+Theo ADR 006, trình duyệt dùng một origin `https://hiutinmin.space`. Reverse proxy chuyển `/api` và `/api/*` đến NestJS BFF, các đường dẫn còn lại đến Next.js.
 
-Mũi tên biểu diễn trách nhiệm. Khi trang đã tải, trình duyệt cũng có thể gọi trực tiếp NestJS. Ví dụ khi đổi trạng thái task, NestJS chuyển yêu cầu và thông tin xác thực, Go kiểm tra danh tính, quyền sở hữu và cập nhật bản ghi. UI hiển thị kết quả sau khi nhận phản hồi.
+Khi đổi trạng thái task, trình duyệt gửi PATCH đến `/api/tasks/{id}`. NestJS chuyển yêu cầu và thông tin xác thực đến Go. Go kiểm tra danh tính, quyền sở hữu và cập nhật PostgreSQL. Đây là kiến trúc đích, chưa triển khai trên domain thật.
 
 Xem [quyết định kiến trúc](docs/decisions/README.md), [lộ trình](ROADMAP.md) và [tiến độ](PROGRESS.md).
 
@@ -18,6 +18,38 @@ Xem [quyết định kiến trúc](docs/decisions/README.md), [lộ trình](ROAD
 
 - GitHub [HiuTV/PersonalTask](https://github.com/HiuTV/PersonalTask)
 - Tên miền Cloudflare `hiutinmin.space`
+
+## Giai đoạn 5 – Bài 8
+
+[Đo hiệu năng Taskflow trên Chrome](exercises/phase-05/lesson-08/README.md) · [Tổng kết 8 bài](exercises/phase-05/README.md)
+
+## Giai đoạn 5 – Bài 7
+
+[Taskflow kết nối PostgreSQL](exercises/phase-05/lesson-07/README.md) · [Mở giao diện local](http://127.0.0.1:8080/).
+
+## Giai đoạn 5 – Bài 6
+
+[Cookie, Web Storage và HTTP cache](exercises/phase-05/lesson-06/README.md) · So sánh hai tab và phản hồi 304 trong Chrome.
+
+## Giai đoạn 5 – Bài 5
+
+[Fetch, Network và CORS](exercises/phase-05/lesson-05/README.md) · Kiểm tra GET, OPTIONS và PATCH giữa hai cổng local.
+
+## Giai đoạn 5 – Bài 4
+
+[TypeScript và API Contract](exercises/phase-05/lesson-04/README.md) · Thử đổi tên trường JSON trong bản sao Go và đối chiếu với OpenAPI.
+
+## Giai đoạn 5 – Bài 3
+
+[JavaScript Runtime và Event Loop](exercises/phase-05/lesson-03/README.md) · Bốn thí nghiệm Chrome về timer, nhập liệu, HTTP và nghẽn luồng chính.
+
+## Giai đoạn 5 – Bài 2
+
+[HTML, CSS và JavaScript](exercises/phase-05/lesson-02/README.md) · [Giao diện mẫu](exercises/phase-05/lesson-02/index.html) · [Ảnh xem trước](exercises/phase-05/lesson-02/preview.png).
+
+## Giai đoạn 5 – Bài 1
+
+[Browser, DOM và rendering](exercises/phase-05/lesson-01/README.md) · [Trang thử Kiểm tra WAN](exercises/phase-05/lesson-01/index.html).
 
 ## Giai đoạn 4 – Bài 8
 

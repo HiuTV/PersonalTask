@@ -2,6 +2,8 @@
 
 API chạy trên 127.0.0.1 với PostgreSQL local. Chỉ dùng dữ liệu mẫu. Mọi request dùng chung chủ sở hữu local-demo, chưa có xác thực. [Bài 4.7](../exercises/phase-04/lesson-07/README.md) giải thích migration, khóa dòng và các tình huống lỗi.
 
+[Giao diện Taskflow](http://127.0.0.1:8080/) dùng cùng origin với API. Go đóng gói các file cmd/api/ui khi build. GET /api/dashboard/summary đếm theo trạng thái của chủ sở hữu, bỏ qua thùng rác và phân trang. Xem [Bài 5.7](../exercises/phase-05/lesson-07/README.md).
+
 ## Chạy trên Ubuntu WSL
 
 Database personal_task_dev đã được tạo và áp dụng migration 001 trên máy học. Trên máy mới cần PostgreSQL đang chạy, role trùng tên tài khoản Linux và một database personal_task_dev do role này sở hữu. Từ backend chạy các lệnh sau.

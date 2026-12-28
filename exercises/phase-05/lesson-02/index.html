@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Công việc của tôi · Taskflow</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#6447dc"/>
+      <path d="m8 18 7 7 13-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Taskflow</strong>
+    <span class="demo">Bản thực hành</span><span class="avatar">HT</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar heading">
+    <h1>Công việc của tôi</h1>
+    <button class="primary" id="add"><span aria-hidden="true">＋</span> Thêm việc</button>
+  </div>
+  <section class="hero" aria-label="Tiến độ chung">
+    <div class="summary">
+      <b>Tiến độ hoàn thành</b>
+      <div class="stats" aria-live="polite"><strong id="percent"></strong><span id="ratio"></span></div>
+      <progress aria-label="Tỷ lệ hoàn thành" max="100"></progress>
+    </div>
+  </section>
+  <section class="panel" aria-label="Danh sách công việc">
+    <div class="bar tools">
+      <div id="filters" role="group" aria-label="Lọc trạng thái"></div>
+      <label class="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" type="search" placeholder="Tìm công việc…" aria-label="Tìm công việc">
+      </label>
+    </div>
+    <ul id="list"></ul>
+    <p hidden id="empty" role="status">Không có công việc phù hợp. <button id="clear">Xóa bộ lọc</button></p>
+  </section>
+  <footer>Dữ liệu mẫu chỉ lưu trong bộ nhớ trang. Tải lại để khôi phục danh sách ban đầu.</footer>
+</main>
+<template id="row">
+  <li>
+    <label class="task"><input type="checkbox"><span></span></label>
+    <span class="priority"><i aria-hidden="true"></i><span></span></span>
+    <select class="status"></select>
+  </li>
+</template>
+<dialog aria-labelledby="createTitle">
+  <form>
+    <h2 id="createTitle">Thêm công việc</h2>
+    <label>Tên công việc<input name="title" required maxlength="200" placeholder="Ví dụ: Kiểm tra DNS" autofocus></label>
+    <label>Ưu tiên<select name="priority">
+      <option value="low">Thấp</option><option value="medium" selected>Trung bình</option><option value="high">Cao</option>
+    </select></label>
+    <div class="actions"><button type="button" id="cancel">Hủy</button><button class="primary">Thêm việc</button></div>
+  </form>
+</dialog>
+</body>
+</html>

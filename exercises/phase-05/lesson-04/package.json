@@ -1,0 +1,16 @@
+{
+  "name": "task-contract-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o contract.d.ts",
+    "check": "tsc --noEmit",
+    "test": "python3 verify.py"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "openapi-typescript": "^7.8.0",
+    "typescript": "~5.9.3"
+  }
+}

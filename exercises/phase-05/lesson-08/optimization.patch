@@ -1,0 +1,114 @@
+--- a/backend/cmd/api/ui/app.js
++++ b/backend/cmd/api/ui/app.js
+@@ -8,6 +8,22 @@
+ let page = 1, filter = 'all', trash = false;
+ let controller, timer, editing, saving = false;
+
++// Counts cover all active tasks, regardless of list filters.
++let summary, expiresAt = 0;
++const changes = typeof BroadcastChannel === 'function' ? new BroadcastChannel('taskflow-changes') : null;
++let refreshPending = false;
++
++function refresh() {
++  summary = null;
++  if (saving) refreshPending = true;
++  else if (!document.hidden) load();
++}
++
++if (changes) changes.onmessage = refresh;
++document.addEventListener('visibilitychange', () => {
++  if (!document.hidden) refresh();
++});
++
+ function notice(message, error = false) {
+   $('#notice').dataset.error = String(error);
+   $('#notice').textContent = message;
+@@ -108,8 +124,9 @@
+   $('#list').hidden = $('nav').hidden = $('#empty').hidden = true;
+   notice(afterWrite ? 'Đã lưu. Đang cập nhật…' : 'Đang tải…');
+   try {
++    const cached = performance.now() < expiresAt ? summary : null;
+     const [data, counts] = await Promise.all([
+-      api('tasks?' + params, {signal}), api('dashboard/summary', {signal})
++      api('tasks?' + params, {signal}), cached ?? api('dashboard/summary', {signal})
+     ]);
+     if (signal.aborted) return;
+     if (!Array.isArray(data.tasks) || !Number.isInteger(data.total) ||
+@@ -118,6 +135,10 @@
+           !Object.hasOwn(statuses,t.status) || !Object.hasOwn(priorities,t.priority))) {
+       throw new Error('Dữ liệu API không đúng định dạng.');
+     }
++    if (!cached) {
++      summary = counts;
++      expiresAt = performance.now() + 30000;
++    }
+     const last = Math.max(1, Math.ceil(data.total / limit));
+     if (page > last) { page = last; return load(afterWrite); }
+     render(data, counts);
+@@ -142,6 +163,7 @@
+ async function save(path, method, body) {
+   if (saving) return;
+   saving = true;
++  summary = null;
+   cancelRead();
+   $('main').inert = form.inert = true;
+   $('#reload').disabled = true;
+@@ -150,6 +172,7 @@
+   else notice('Đang lưu…');
+   try {
+     await api(path, {method, body});
++    changes?.postMessage('changed');
+     if (inForm) dialog.close();
+     if (path === 'tasks') {
+       trash = false;
+@@ -167,6 +190,10 @@
+     saving = false;
+     $('main').inert = form.inert = false;
+     $('#reload').disabled = false;
++    if (refreshPending) {
++      refreshPending = false;
++      refresh();
++    }
+   }
+ }
+
+@@ -187,7 +214,7 @@
+   save(editing ? 'tasks/' + editing.id : 'tasks', editing ? 'PATCH' : 'POST',
+     {title, priority: form.elements.priority.value});
+ };
+-$('#reload').onclick = () => load();
++$('#reload').onclick = refresh;
+ $('#prev').onclick = () => { page--; load(); };
+ $('#next').onclick = () => { page++; load(); };
+ $('#sort').onchange = () => { page = 1; load(); };
+--- a/backend/cmd/api/ui/style.css
++++ b/backend/cmd/api/ui/style.css
+@@ -20,7 +20,7 @@
+ .primary span {font-size:20px;vertical-align:-1px}
+ .hero {background:#eae7ff url(hills.svg) right bottom / auto 100% no-repeat;padding:24px 32px;border-radius:20px;color:#382977}
+ .summary {width:min(38%,300px)}
+-.stats {margin:3px 0 12px;color:#575181}
++.stats {min-height:45px;margin:3px 0 12px;color:#575181}
+ .stats strong {font-size:36px;line-height:1.25;color:#362579;letter-spacing:-1px}
+ progress {display:block;appearance:none;border:none;width:100%;height:8px;border-radius:5px;overflow:hidden;background:#fff}
+ progress::-webkit-progress-bar {background:white}
+@@ -74,7 +74,7 @@
+   .primary {padding:0 10px;font-size:14px}
+   .hero {padding:16px;background-size:76% auto;background-position:right -36px bottom}
+   .summary {width:55%;font-size:13px}
+-  .stats {display:block}
++  .stats {display:block;min-height:60px}
+   .stats strong {display:block;font-size:29px}
+   .tools {padding:12px 12px 6px}
+   #filters button {padding:0 4px;font-size:13px}
+@@ -96,7 +96,9 @@
+ .rowActions{display:flex;justify-content:flex-end}
+ .rowActions button{padding:0 10px;font-size:14px}
+ .remove{color:#b23d4e}
+-#notice:not(:empty),#formError:not(:empty){padding:12px 16px;border-radius:10px;margin-top:14px;background:#ede9ff;color:#3e2f86;overflow-wrap:anywhere}
++#notice {min-height:24px;text-align:center;color:#3e2f86}
++#notice + .panel {margin-top:0}
++#notice[data-error=true]:not(:empty),#formError:not(:empty){padding:12px 16px;border-radius:10px;margin-top:14px;background:#ede9ff;color:#3e2f86;overflow-wrap:anywhere}
+ #notice[data-error=true]:not(:empty),#formError:not(:empty){color:#982d40;background:#ffebee}
+ nav{justify-content:center}
+ @media(max-width:720px){

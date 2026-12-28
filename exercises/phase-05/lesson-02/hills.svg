@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 180" fill="none">
+  <circle cx="465" cy="87" r="63" fill="#fff5d9"/>
+  <path d="M50 180 232 98 286 115 368 62 480 125 590 81 660 109V180" fill="#cdc6fa"/>
+  <path d="M185 180 349 102 386 113 500 43 660 142V180" fill="#9c8be9"/>
+  <path d="m500 43-28 63 37-12 26 14 37-4 88 38Z" fill="#7965d6"/>
+  <path d="m500 43-43 27 19-3 9 6 15-13 11 5 6-3 27 8Z" fill="#fff"/>
+  <path d="M500 44V12" stroke="#392a82" stroke-width="2"/>
+  <path d="M501 12q13-5 28 2l-7 6 7 8q-14-6-28-2Z" fill="#ff755d"/>
+  <path d="M0 180Q123 108 275 141T660 91V180" fill="#ab99f3"/>
+  <path d="M155 180Q263 109 395 146T660 126V180" fill="#826ada"/>
+  <path d="M402 180Q526 111 660 151V180" fill="#5743b8"/>
+  <path d="M336 180Q345 164 409 154T395 136Q374 130 423 117" stroke="#eee8ff" stroke-width="5"/>
+  <g stroke="#6850c2" stroke-linecap="round" stroke-width="2"><path d="M292 53q6-2 11 4 3-7 10-7M329 36q4 0 7 4 3-6 8-6M353 55q4 0 6 4 3-6 8-6"/></g>
+  <defs><path id="tree" d="M0 0h-14l8-14h-5l7-13h-4L0-44l8 17H4l7 13H6L14 0Z" fill="#463392"/></defs>
+  <use href="#tree" transform="translate(590 161) scale(1.25)"/><use href="#tree" transform="translate(621 171) scale(1.95)"/><use href="#tree" transform="translate(651 169)"/>
+  <use href="#tree" transform="translate(267 180) scale(.8)"/><use href="#tree" transform="translate(288 183) scale(1.2)"/>
+</svg>

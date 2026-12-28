@@ -34,6 +34,12 @@ def request(port, method="GET", path="", body=None, expected=200):
         return value
 
 
+def summary(port):
+    with urlopen(f"http://127.0.0.1:{port}/api/dashboard/summary", timeout=5) as response:
+        assert response.headers["Cache-Control"] == "no-store"
+        return json.load(response)
+
+
 def test(directory):
     db = directory / "data"
     api = directory / "api"
@@ -76,6 +82,8 @@ def test(directory):
             sql("-f", "migrations/001_tasks.sql")
         assert sql("-c", "SELECT version FROM task.schema_migrations") == "1"
         a = launch()
+        with urlopen(f"http://127.0.0.1:{a}/", timeout=5) as home:
+            assert home.headers["Cache-Control"] == "no-cache" and b"Taskflow" in home.read()
         parent = request(a, "POST", "", dict(title="Điện WAN", tags=[" WAN ", "WAN"],
                          due_at="2026-01-01T07:00:00+07:00", status="done"), 201)
         assert parent["due_at"] == "2026-01-01T00:00:00Z"
@@ -88,6 +96,7 @@ def test(directory):
         sql("-c", """INSERT INTO task.tasks (owner_id,title,description,status,priority,tags,created_at,updated_at)
             VALUES ('bob','private','','todo','low','{}',now(),now())""")
         assert request(a)["total"] == 1
+        assert summary(b) == dict(total=1, done=1, in_progress=0, todo=0)
         request(a, path="/2", expected=404)
         request(a, "PATCH", "/2", {"title": "blocked"}, 404)
         request(a, "POST", "", dict(title="bad", parent_id=2), 400)
@@ -101,6 +110,7 @@ def test(directory):
         assert request(a, path="/1") == parent and request(a)["total"] == 1
         print("PASS rollback after forced SQL failure")
         child = request(b, "POST", "", dict(title="child", parent_id=1, priority="high"), 201)
+        assert summary(a) == dict(total=2, done=0, in_progress=1, todo=1)
         path = "/" + str(child["id"])
         assert request(a, path="/1")["status"] == "in_progress"
         assert request(a, path="?limit=1&sort=-priority")["tasks"] == [child]
@@ -113,6 +123,8 @@ def test(directory):
         request(a, "DELETE", path, expected=204)
         request(b, "DELETE", "/1", expected=204)
         assert request(a, path="?trash=true")["total"] == 2
+        assert summary(b) == dict(total=0, done=0, in_progress=0, todo=0)
+        print("PASS embedded UI, cache policy, owner and trash scoped summary")
         request(b, "POST", path + "/restore", expected=409)
         request(a, "POST", "/1/restore")
         request(b, "POST", path + "/restore")

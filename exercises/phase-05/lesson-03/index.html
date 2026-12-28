@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taskflow · Phòng thử JavaScript</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.55 "Segoe UI",system-ui,sans-serif;background:#f5f6fb;color:#202441;margin:0}
+main{width:min(920px,100% - 32px);margin:5vh auto}
+header,article{background:white;border:1px solid #dedfee;border-radius:18px;padding:22px}
+header{background:#252045;color:white;margin-bottom:16px;padding:28px}
+small{color:#cabdff;font-weight:700;letter-spacing:.12em}
+h1,h2,p{margin:6px 0 12px}
+h1{font-size:clamp(24px,4vw,34px)}
+h2{font-size:19px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+article{display:flex;flex-direction:column;align-items:flex-start}
+p{color:#5d607a}
+button{font:inherit;font-weight:600;background:#6546d7;color:white;border:0;min-height:44px;border-radius:10px;padding:8px 16px;cursor:pointer;margin-top:auto}
+header button{background:#e5defe;color:#372775}
+button:disabled{opacity:.55;cursor:wait}
+output{display:block;font-size:15px;background:#f3f1ff;color:#423090;white-space:pre-line;width:100%;border-radius:10px;padding:12px;margin-top:14px;font-variant-numeric:tabular-nums}
+footer{font-size:14px;margin:20px 0;color:#565976}
+</style>
+<main>
+<header><small>TASKFLOW · 05 / 03</small>
+<h1>JavaScript đang chờ gì?</h1>
+<button id="all">Chạy cả 4 thử nghiệm</button></header>
+<section>
+<article><h2>01 · Thứ tự thực thi</h2><p>Timer 0 ms hay Promise chạy trước? Theo dõi thứ tự ghi nhận trong cùng một lượt.</p>
+<button data-test="order">Xem thứ tự</button><output id="order">Chưa chạy</output></article>
+<article><h2>02 · Tìm kiếm khi gõ</h2><p>Gõ “Router” cách nhau khoảng 100 ms. So sánh số lần gọi hàm với ngưỡng 300 ms.</p>
+<button data-test="typing">Mô phỏng 6 phím</button><output id="typing">Chưa chạy</output></article>
+<article><h2>03 · Phản hồi đến muộn</h2><p>Gửi “Router” rồi “Router WAN” cách nhau 100 ms. Kết quả đúng phải là Router WAN.</p>
+<button data-test="race">Thử 3 cách xử lý</button><output id="race">Chưa chạy</output></article>
+<article><h2>04 · Khi giao diện khựng</h2><p>Đo độ trễ của timer 0 ms khi chạy liền 40 phần việc và khi nhường luồng sau mỗi phần.</p>
+<button data-test="blocking">Đo độ trễ</button><output id="blocking">Chưa chạy</output></article>
+</section>
+<footer>Chạy bằng server.py trên WSL. Bài 03 dùng HTTP thật với độ trễ giả lập. Bài 04 cố tình giữ luồng chính khoảng 200 ms.</footer>
+</main>
+<script src="app.js"></script>
+</html>

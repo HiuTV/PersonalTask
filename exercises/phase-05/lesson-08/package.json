@@ -1,0 +1,1 @@
+{"private":true,"name":"taskflow-perf-lab","type":"module","devDependencies":{"playwright-core":"^1.66.1","web-vitals":"^6.2.3"}}

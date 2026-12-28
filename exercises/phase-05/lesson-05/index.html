@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taskflow · Fetch và CORS</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fc;color:#202340;font:16px/1.55 system-ui,sans-serif}
+main{width:min(880px,100% - 32px);margin:6vh auto}header,article{padding:22px;border-radius:18px}
+header{background:#29234d;color:white}small{letter-spacing:.12em;color:#d4caff}
+h1{font-size:clamp(23px,4vw,32px);margin:6px 0}p{margin:6px 0 16px}
+button{border:0;font:inherit;font-weight:600;border-radius:10px;padding:10px 14px;color:#342575;background:#eae5ff;cursor:pointer}
+button:disabled{opacity:.6}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin-top:16px}
+article{background:white;border:1px solid #dddff0}h2{font-size:18px;margin:0 0 12px}
+output{white-space:pre-line;overflow-wrap:anywhere;display:block;padding:12px;border-radius:8px;background:#f5f6fc;margin-top:12px}
+footer{color:#565976;margin-top:18px;font-size:14px}
+</style>
+<main>
+<header><small>TASKFLOW · 05 / 05</small>
+<h1>Go nhận gì, JavaScript đọc được gì?</h1>
+<p>Hai đường dẫn dùng chung task số 1 trong RAM. PATCH đặt trạng thái thành done.</p>
+<button id="run">Chạy tuần tự 5 bước</button></header>
+<section id="cases"></section>
+<footer>Mở Network và bật Preserve log để đối chiếu với terminal Go. Dừng rồi chạy lại Go để đưa task về todo.</footer>
+</main>
+<script src="app.js"></script>
+</html>

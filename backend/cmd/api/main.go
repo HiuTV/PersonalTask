@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"embed"
+	"io/fs"
 	"log"
 	"log/slog"
 	"net/http"
@@ -14,6 +16,30 @@ import (
 	"github.com/HiuTV/PersonalTask/backend/internal/task"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+//go:embed ui/*
+var assets embed.FS
+
+func routes(api http.Handler) http.Handler {
+	files, err := fs.Sub(assets, "ui")
+	if err != nil {
+		panic(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		api.ServeHTTP(w, r)
+	}))
+	static := http.FileServer(http.FS(files))
+	for _, path := range []string{"/{$}", "/style.css", "/app.js", "/hills.svg"} {
+		mux.Handle("GET "+path, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-cache")
+			static.ServeHTTP(w, r)
+		}))
+	}
+	mux.Handle("/", api)
+	return mux
+}
 
 func env(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
@@ -56,6 +82,6 @@ func main() {
 	}
 	// Local single-user mode only. Never accept an owner from client headers.
 	store := &postgres.Store{Pool: pool, Owner: "local-demo", Timeout: timeout}
-	server := http.Server{Addr: "127.0.0.1:" + strconv.Itoa(int(port)), Handler: httpapi.New(task.Service{Store: store}), ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second}
+	server := http.Server{Addr: "127.0.0.1:" + strconv.Itoa(int(port)), Handler: routes(httpapi.New(task.Service{Store: store})), ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Fatal(server.ListenAndServe())
 }

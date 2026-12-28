@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taskflow · Browser Storage</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fc;color:#252441;font:16px/1.55 system-ui,sans-serif}
+main{width:min(880px,100% - 32px);margin:5vh auto}
+header,article{padding:22px;border-radius:18px;background:white;border:1px solid #dedfee}
+header{background:#29234d;color:white}
+small{color:#cfc8ff;font-weight:700;letter-spacing:.12em}
+h1,h2,p{margin:4px 0 12px}
+h1{font-size:clamp(24px,4vw,34px)}
+h2{font-size:18px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin:16px 0}
+button,a{display:inline-block;cursor:pointer;border:0;border-radius:10px;background:#6447d5;color:white;padding:11px 13px;margin:4px 0;font:inherit;font-weight:600;text-decoration:none}
+a,#end,#refresh{background:#eeeaff;color:#4731ab}
+output{display:block;white-space:pre-line;background:#f3f3fb;padding:13px;border-radius:10px;font-variant-numeric:tabular-nums}
+footer{font-size:14px;color:#5c617b}
+</style>
+<main>
+<header><small>TASKFLOW · 05 / 06</small>
+<h1>Trình duyệt nhớ gì?</h1>
+<p>Tạo dữ liệu ở tab A, mở tab B rồi so sánh. Cookie mẫu chỉ là một cờ thử nghiệm.</p>
+<button id="start">1. Tạo dữ liệu mẫu</button>
+<a href="/demo/" target="_blank" rel="noopener">2. Mở tab B</a></header>
+<section>
+<article><h2>01 · Hai tab, một trình duyệt</h2>
+<output id="state">Đang đọc…</output>
+<button id="end">Xóa cookie mẫu</button>
+<button id="refresh">Đọc lại</button>
+<p>Ở tab A, xóa cookie. Kiểm tra tab B trước và sau khi bấm Đọc lại.</p>
+</article>
+<article><h2>02 · Cache và ETag</h2>
+<output id="cache">Mở Network, bỏ chọn Disable cache.</output>
+<button id="check">Đọc hai lần rồi đổi phiên bản</button>
+<p>So sánh mã HTTP trong terminal Python với những gì fetch trả về.</p>
+</article>
+</section>
+<footer>Chỉ dùng dữ liệu giả. <button id="clear">Dọn dữ liệu của bài trong tab này</button></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const theme = 'pt56.theme';
+const draft = 'pt56.draft';
+
+async function request(url, method = 'GET') {
+  const response = await fetch(url, {method});
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return response;
+}
+
+async function refresh() {
+  const inside = await (await request('/demo/state')).json();
+  const outside = await (await request('/outside')).json();
+  const visible = document.cookie.split('; ').some(item => item.startsWith('pt56_demo='));
+  const yes = value => value ? 'có' : 'không';
+  $('state').textContent = [
+    'Cookie tại /demo/state: ' + yes(inside.present),
+    'Cookie tại /outside: ' + yes(outside.present),
+    'JavaScript đọc được cookie: ' + yes(visible),
+    'localStorage: ' + (localStorage.getItem(theme) || 'trống'),
+    'sessionStorage: ' + (sessionStorage.getItem(draft) || 'trống')
+  ].join('\n');
+}
+
+async function start() {
+  await request('/demo/start', 'POST');
+  localStorage.setItem(theme, 'tím');
+  sessionStorage.setItem(draft, 'nháp WAN');
+  await refresh();
+}
+
+async function end() {
+  await request('/demo/end', 'POST');
+  await refresh();
+}
+
+async function check() {
+  const lines = [];
+  for (let i = 1; i <= 3; i++) {
+    if (i === 3) await request('/demo/change', 'POST');
+    const response = await request('/demo/version');
+    const data = await response.json();
+    lines.push('Lần ' + i + ' · fetch ' + response.status + ' · v' + data.version);
+  }
+  $('cache').textContent = lines.join('\n');
+}
+
+async function clearLab() {
+  localStorage.removeItem(theme);
+  sessionStorage.removeItem(draft);
+  await end();
+}
+
+for (const action of [start, refresh, end, check, clearLab]) {
+  const button = $(action === clearLab ? 'clear' : action.name);
+  button.onclick = async () => {
+    button.disabled = true;
+    try { await action(); }
+    catch (error) { $(action === check ? 'cache' : 'state').textContent = error.message; }
+    finally { button.disabled = false; }
+  };
+}
+const ready = refresh().catch(error => { $('state').textContent = error.message; });
+</script>
+</html>

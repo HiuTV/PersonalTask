@@ -1,0 +1,20 @@
+Bắt đầu → Cuối đoạn đồng bộ → Promise → Timer
+
+direct · 6 lần · R, Ro, Rou, Rout, Route, Router
+debounce · 1 lần · Router
+throttle · 2 lần · R, Rout
+
+Ghi mọi kết quả
+Router WAN +308 ms → Router +2006 ms
+Hiển thị: Router
+
+Kiểm tra phiên bản
+Router WAN +306 ms → Router +2005 ms
+Hiển thị: Router WAN
+
+Hủy và kiểm tra
+Hủy Router → Router WAN +316 ms
+Hiển thị: Router WAN
+
+Chạy liền: timer 201 ms · tổng 200 ms
+Chia nhỏ: timer 5 ms · tổng 364 ms

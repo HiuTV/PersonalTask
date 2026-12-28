@@ -123,6 +123,14 @@ func input(w http.ResponseWriter, r *http.Request, create bool) (task.Edit, erro
 func New(s task.Service) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) { reply(w, 200, map[string]string{"status": "OK"}) })
+	mux.HandleFunc("GET /api/dashboard/summary", func(w http.ResponseWriter, r *http.Request) {
+		stats, err := s.Store.Summary(r.Context())
+		if err != nil {
+			domainError(w, err)
+			return
+		}
+		reply(w, 200, stats)
+	})
 	mux.HandleFunc("GET /api/tasks", func(w http.ResponseWriter, r *http.Request) {
 		query, err := parseList(r.URL.RawQuery)
 		if err != nil {
@@ -184,6 +192,7 @@ func New(s task.Service) http.Handler {
 		mux.HandleFunc(pattern, handle)
 	}
 	for path, allow := range map[string]string{
+		"/api/dashboard/summary":  "GET, HEAD",
 		"/api/health":             "GET, HEAD",
 		"/api/tasks":              "GET, HEAD, POST",
 		"/api/tasks/{id}":         "DELETE, GET, HEAD, PATCH",
