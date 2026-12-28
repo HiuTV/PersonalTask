@@ -1,0 +1,53 @@
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+INSERT 0 1
+PREPARE
+BEGIN
+INSERT 0 1
+ROLLBACK
+   stage   | status | pending | visible
+-----------+--------+---------+---------
+ cancelled | todo   |       0 |       0
+(1 row)
+
+BEGIN
+INSERT 0 1
+COMMIT
+INSERT 0 0
+      stage       | status | pending | visible
+------------------+--------+---------+---------
+ receiver offline | done   |       1 |       0
+(1 row)
+
+PREPARE
+BEGIN
+INSERT 0 1
+COMMIT
+  stage   | status | pending | visible
+----------+--------+---------+---------
+ ack lost | done   |       1 |       1
+(1 row)
+
+BEGIN
+INSERT 0 0
+COMMIT
+UPDATE 1
+       stage        | status | pending | visible
+--------------------+--------+---------+---------
+ retry acknowledged | done   |       0 |       1
+(1 row)
+
+DO
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+       stage       | status | pending | visible
+-------------------+--------+---------+---------
+ second completion | done   |       0 |       2
+(1 row)
+
+DO

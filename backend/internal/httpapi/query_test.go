@@ -14,7 +14,7 @@ import (
 func TestListQuery(t *testing.T) {
 	store := memory.New()
 	now := time.Now()
-	store.Update(func(r task.Records) error {
+	store.Update(t.Context(), 0, func(r task.Records) error {
 		for i := 1; i <= 6; i++ {
 			row := task.Task{Title: "Điện", Tags: []string{"WAN"}, Status: "todo", Priority: "high", CreatedAt: now, UpdatedAt: now}
 			switch i {

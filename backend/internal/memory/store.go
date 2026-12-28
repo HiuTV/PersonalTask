@@ -1,6 +1,7 @@
 package memory
 
 import (
+	"context"
 	"github.com/HiuTV/PersonalTask/backend/internal/task"
 	"sync"
 )
@@ -10,14 +11,20 @@ type records struct {
 	items map[int]task.Task
 }
 
-func (r *records) Get(id int) (task.Task, bool) { t, ok := r.items[id]; return t, ok }
-func (r *records) Put(t task.Task) task.Task {
+func (r *records) Get(id int) (task.Task, error) {
+	t, ok := r.items[id]
+	if !ok {
+		return t, task.Missing
+	}
+	return t, nil
+}
+func (r *records) Put(t task.Task) (task.Task, error) {
 	if t.ID == 0 {
 		r.next++
 		t.ID = r.next
 	}
 	r.items[t.ID] = t
-	return t
+	return t, nil
 }
 func (r *records) All() []task.Task {
 	all := make([]task.Task, 0, len(r.items))
@@ -32,9 +39,27 @@ type Store struct {
 	data records
 }
 
-func New() *Store                          { return &Store{data: records{items: make(map[int]task.Task)}} }
-func (s *Store) View(f func(task.Records)) { s.mu.RLock(); defer s.mu.RUnlock(); f(&s.data) }
-func (s *Store) Update(f func(task.Records) error) error {
+func New() *Store { return &Store{data: records{items: make(map[int]task.Task)}} }
+func (r *records) HasChildren(id int, incompleteOnly bool) (bool, error) {
+	for _, c := range r.items {
+		if task.ChildOf(c, id) && (!incompleteOnly || c.Status != "done") {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+func (s *Store) Get(_ context.Context, id int) (task.Task, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.data.Get(id)
+}
+func (s *Store) List(_ context.Context, q task.Query) (task.Page, error) {
+	s.mu.RLock()
+	rows := s.data.All()
+	s.mu.RUnlock()
+	return task.ListSnapshot(rows, q)
+}
+func (s *Store) Update(_ context.Context, _ int, f func(task.Records) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return f(&s.data)

@@ -2,6 +2,7 @@ package task
 
 import (
 	"cmp"
+	"context"
 	"slices"
 	"strings"
 )
@@ -21,16 +22,19 @@ type Page struct {
 func validStatus(s string) bool { return slices.Contains([]string{"todo", "in_progress", "done"}, s) }
 func priorityRank(p string) int { return 1 + slices.Index([]string{"low", "medium", "high"}, p) }
 
-func (s Service) List(q Query) (Page, error) {
+func (s Service) List(ctx context.Context, q Query) (Page, error) {
 	field := strings.TrimPrefix(q.Sort, "-")
-	if !slices.Contains([]string{"created_at", "updated_at", "priority"}, field) ||
+	if strings.ContainsRune(q.Search, 0) || strings.ContainsRune(q.Tag, 0) || !slices.Contains([]string{"created_at", "updated_at", "priority"}, field) ||
 		q.Page < 1 || q.Limit < 1 || q.Limit > 100 ||
 		(q.Status != "" && !validStatus(q.Status)) || (q.Priority != "" && priorityRank(q.Priority) == 0) {
 		return Page{}, Invalid
 	}
-	// Snapshot under the read lock, then filter and sort outside it.
-	var rows []Task
-	s.Store.View(func(r Records) { rows = r.All() })
+	return s.Store.List(ctx, q)
+}
+
+// ListSnapshot is the in-memory reference implementation.
+func ListSnapshot(rows []Task, q Query) (Page, error) {
+	field := strings.TrimPrefix(q.Sort, "-")
 	search := strings.ToLower(q.Search)
 	indices := make([]int, 0)
 	for i := range rows {

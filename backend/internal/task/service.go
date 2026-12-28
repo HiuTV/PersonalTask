@@ -1,6 +1,7 @@
 package task
 
 import (
+	"context"
 	"errors"
 	"reflect"
 	"strings"
@@ -23,6 +24,7 @@ type Task struct {
 }
 
 var (
+	Unavailable   = errors.New("database_unavailable")
 	Invalid       = errors.New("invalid_input")
 	Missing       = errors.New("task_not_found")
 	InvalidParent = errors.New("invalid_parent")
@@ -32,87 +34,95 @@ var (
 	NotDeleted    = errors.New("task_not_deleted")
 )
 
-// Store serializes each operation. Treat all returned values as immutable.
+// Update runs a single operation under a memory lock or database transaction.
 type Store interface {
-	View(func(Records))
-	Update(func(Records) error) error
+	Get(context.Context, int) (Task, error)
+	List(context.Context, Query) (Page, error)
+	Update(context.Context, int, func(Records) error) error
 }
 type Records interface {
-	Get(int) (Task, bool)
-	All() []Task
-	Put(Task) Task
+	Get(int) (Task, error)
+	HasChildren(id int, incompleteOnly bool) (bool, error)
+	Put(Task) (Task, error)
 }
 type Service struct{ Store Store }
 
-func (s Service) Get(id int) (t Task, err error) {
-	s.Store.View(func(r Records) {
-		var ok bool
-		t, ok = r.Get(id)
-		if !ok || t.DeletedAt != nil {
-			err = Missing
-		}
-	})
-	return
+func (s Service) Get(ctx context.Context, id int) (Task, error) {
+	t, err := s.Store.Get(ctx, id)
+	if err == nil && t.DeletedAt != nil {
+		return Task{}, Missing
+	}
+	return t, err
 }
 
 // Validate before writing. Parent and child are published under the same lock.
 func save(r Records, t Task, restore bool) (Task, error) {
-	t.Title = strings.TrimSpace(t.Title)
-	if t.Title == "" || !validStatus(t.Status) || priorityRank(t.Priority) == 0 || t.Tags == nil {
+	if strings.ContainsRune(t.Title, 0) || strings.ContainsRune(t.Description, 0) || t.Title == "" || !validStatus(t.Status) || priorityRank(t.Priority) == 0 || t.Tags == nil {
 		return Task{}, Invalid
 	}
 	if utf8.RuneCountInString(t.Title) > 200 || utf8.RuneCountInString(t.Description) > 5000 || len(t.Tags) > 20 {
 		return Task{}, Invalid
 	}
 	for _, tag := range t.Tags {
-		if strings.TrimSpace(tag) == "" || utf8.RuneCountInString(tag) > 40 {
+		if strings.ContainsRune(tag, 0) || strings.TrimSpace(tag) == "" || utf8.RuneCountInString(tag) > 40 {
 			return Task{}, Invalid
 		}
 	}
-	if t.DueAt != nil {
-		d := t.DueAt.UTC()
-		t.DueAt = &d
-	}
 	now := time.Now().UTC()
 	if t.ParentID != nil {
-		p, ok := r.Get(*t.ParentID)
-		if restore && ok && p.DeletedAt != nil {
+		p, err := r.Get(*t.ParentID)
+		if err == Missing {
+			return Task{}, InvalidParent
+		}
+		if err != nil {
+			return Task{}, err
+		}
+		if restore && p.DeletedAt != nil {
 			return Task{}, DeletedParent
 		}
-		if !ok || p.DeletedAt != nil || p.ParentID != nil {
+		if p.DeletedAt != nil || p.ParentID != nil {
 			return Task{}, InvalidParent
 		}
 		if p.Status == "done" && t.Status != "done" {
 			p.Status = "in_progress"
 			p.UpdatedAt = now
-			r.Put(p)
-		}
-	} else if t.Status == "done" {
-		for _, c := range r.All() {
-			if childOf(c, t.ID) && c.Status != "done" {
-				return Task{}, Incomplete
+			if _, err = r.Put(p); err != nil {
+				return Task{}, err
 			}
+		}
+	} else if t.Status == "done" && t.ID != 0 {
+		any, err := r.HasChildren(t.ID, true)
+		if err != nil {
+			return Task{}, err
+		}
+		if any {
+			return Task{}, Incomplete
 		}
 	}
 	if t.ID == 0 {
 		t.CreatedAt = now
 	}
 	t.UpdatedAt = now
-	return r.Put(t), nil
+	return r.Put(t)
 }
-func childOf(c Task, id int) bool {
+func ChildOf(c Task, id int) bool {
 	return c.DeletedAt == nil && c.ParentID != nil && *c.ParentID == id
 }
 
 // Edit applies a validated partial update to a copy of the current task.
 type Edit func(*Task) error
 
-func (s Service) Write(id int, edit Edit, restore bool) (out Task, err error) {
-	err = s.Store.Update(func(r Records) error {
+func (s Service) Write(ctx context.Context, id int, edit Edit, restore bool) (out Task, err error) {
+	err = s.Store.Update(ctx, id, func(r Records) error {
 		t := Task{Priority: "medium", Status: "todo", Tags: []string{}}
+		var old Task
 		if id != 0 {
-			old, ok := r.Get(id)
-			if !ok || (!restore && old.DeletedAt != nil) {
+			var readErr error
+			old, readErr = r.Get(id)
+			if readErr != nil {
+				return readErr
+			}
+			if !restore && old.DeletedAt != nil {
 				return Missing
 			}
 			if restore && old.DeletedAt == nil {
@@ -126,37 +136,46 @@ func (s Service) Write(id int, edit Edit, restore bool) (out Task, err error) {
 				return e
 			}
 		}
-		var e error
+		t.Title = strings.TrimSpace(t.Title)
+		if t.DueAt != nil {
+			// Match PostgreSQL timestamptz precision before comparing a retried PATCH.
+			due := t.DueAt.UTC().Truncate(time.Microsecond)
+			t.DueAt = &due
+		}
 		if id != 0 && !restore {
-			old, _ := r.Get(id)
-			t.Title = strings.TrimSpace(t.Title)
 			if reflect.DeepEqual(t, old) {
 				out = old
 				return nil
 			}
 		}
+		var e error
 		out, e = save(r, t, restore)
 		return e
 	})
 	return
 }
-func (s Service) Delete(id int) error {
-	return s.Store.Update(func(r Records) error {
-		t, ok := r.Get(id)
-		if !ok || t.DeletedAt != nil {
+func (s Service) Delete(ctx context.Context, id int) error {
+	return s.Store.Update(ctx, id, func(r Records) error {
+		t, err := r.Get(id)
+		if err != nil {
+			return err
+		}
+		if t.DeletedAt != nil {
 			return Missing
 		}
 		if t.ParentID == nil {
-			for _, c := range r.All() {
-				if childOf(c, id) {
-					return Active
-				}
+			any, err := r.HasChildren(id, false)
+			if err != nil {
+				return err
+			}
+			if any {
+				return Active
 			}
 		}
 		now := time.Now().UTC()
 		t.DeletedAt = &now
 		t.UpdatedAt = now
-		r.Put(t)
-		return nil
+		_, err = r.Put(t)
+		return err
 	})
 }

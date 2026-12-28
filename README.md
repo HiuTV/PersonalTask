@@ -19,6 +19,38 @@ Xem [quyết định kiến trúc](docs/decisions/README.md), [lộ trình](ROAD
 - GitHub [HiuTV/PersonalTask](https://github.com/HiuTV/PersonalTask)
 - Tên miền Cloudflare `hiutinmin.space`
 
+## Giai đoạn 4 – Bài 8
+
+[Database trong microservices](exercises/phase-04/lesson-08/README.md) · [Tổng kết tám bài PostgreSQL](exercises/phase-04/README.md).
+
+## Giai đoạn 4 – Bài 7
+
+[Migration và tích hợp PostgreSQL vào Go](exercises/phase-04/lesson-07/README.md) · Task Service lưu bền vững trên PostgreSQL local. [Hướng dẫn chạy](backend/README.md).
+
+## Giai đoạn 4 – Bài 6
+
+[Connection Pool](exercises/phase-04/lesson-06/README.md) · 100 yêu cầu đồng thời, timeout và ngân sách kết nối.
+
+## Giai đoạn 4 – Bài 5
+
+[Index và EXPLAIN ANALYZE](exercises/phase-04/lesson-05/README.md) · So sánh chi phí đọc, ghi và dung lượng trên 1 triệu task.
+
+## Giai đoạn 4 – Bài 4
+
+[Transaction, ACID và khóa dòng](exercises/phase-04/lesson-04/README.md) · Hai phiên PostgreSQL cùng xóa cha và tạo con.
+
+## Giai đoạn 4 – Bài 3
+
+[SQL, CRUD và kiểm tra số liệu dashboard](exercises/phase-04/lesson-03/README.md) · Thử JOIN với task nhiều tag và task chưa có tag.
+
+## Giai đoạn 4 – Bài 2
+
+[Thiết kế bảng task và thử ràng buộc PostgreSQL](exercises/phase-04/lesson-02/README.md) · Phân biệt quy tắc database và nghiệp vụ.
+
+## Giai đoạn 4 – Bài 1
+
+[Thử khởi động lại Go và PostgreSQL](exercises/phase-04/lesson-01/README.md) · Hai kho dữ liệu độc lập.
+
 ## [Tổng kết Giai đoạn 3 · Task Service trong RAM](exercises/phase-03/README.md)
 
 ## Giai đoạn 3 – Bài 5

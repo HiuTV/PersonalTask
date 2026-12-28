@@ -31,6 +31,8 @@ func domainError(w http.ResponseWriter, err error) {
 		fail(w, 413, err.Error())
 	case unsupported:
 		fail(w, 415, err.Error())
+	case task.Unavailable:
+		fail(w, 503, err.Error())
 	case task.Missing:
 		fail(w, 404, err.Error())
 	case task.Invalid, task.InvalidParent:
@@ -127,9 +129,13 @@ func New(s task.Service) http.Handler {
 			fail(w, 400, "invalid_query")
 			return
 		}
-		page, err := s.List(query)
+		page, err := s.List(r.Context(), query)
 		if err != nil {
-			fail(w, 400, "invalid_query")
+			if err == task.Invalid {
+				fail(w, 400, "invalid_query")
+			} else {
+				domainError(w, err)
+			}
 			return
 		}
 		reply(w, 200, page)
@@ -147,9 +153,9 @@ func New(s task.Service) http.Handler {
 		var t task.Task
 		switch r.Method {
 		case "GET", "HEAD":
-			t, err = s.Get(id)
+			t, err = s.Get(r.Context(), id)
 		case "DELETE":
-			if err = s.Delete(id); err == nil {
+			if err = s.Delete(r.Context(), id); err == nil {
 				w.WriteHeader(204)
 				return
 			}
@@ -160,7 +166,7 @@ func New(s task.Service) http.Handler {
 				edit, err = input(w, r, id == 0)
 			}
 			if err == nil {
-				t, err = s.Write(id, edit, restore)
+				t, err = s.Write(r.Context(), id, edit, restore)
 			}
 		}
 		if err != nil {

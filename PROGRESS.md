@@ -1,6 +1,6 @@
 # Tiến độ
 
-**Đã tổng kết Giai đoạn 3.** Đã tổng kết giai đoạn 1 và 2. Còn đối chiếu DevTools trên laptop. Đã thống nhất ADR 001–005.
+**Đã hoàn thành 8 bài Giai đoạn 4.** Đã tổng kết giai đoạn 1 và 2. Còn đối chiếu DevTools trên laptop. Đã thống nhất ADR 001–005.
 
 - Môi trường chính là Ubuntu trên WSL2, Go 1.26.8. Node.js ở thư mục gốc là bản tham khảo lịch sử. Từng kiểm tra bằng curl trên cổng 3000, bản Node chỉ xét path nên POST health trả 200.
 - Bài 1 đã build Go và kiểm tra listener 127.0.0.1:8080. curl và log khớp 3 GET thành công, 404 và 405 kèm Allow GET. Có thực nghiệm riêng về keep-alive, chunked, timeout và UTF-8.
@@ -14,4 +14,13 @@
 - Đã xác minh checkpoint Giai đoạn 2 e34aacd trên GitHub. Đã chọn 1B 2B 3B 4B 5A 6C 7B 8A 9B 10C. Hợp đồng đề xuất trong exercises/phase-03/lesson-01. Đã chốt B2 và tự mở lại cha. Đích là microservices theo ADR 004.
 - Bài 3.3 đã triển khai CRUD RAM trong backend. Vet, build, test và curl qua. Đã cài gcc và libc6-dev trên WSL, CGO_ENABLED=1. go test -race và 20 lần chạy riêng TestConcurrentDeleteCreate (1.000 lượt) không báo data race. Chưa có xác thực. Đã chọn C theo ADR 005, thông báo bất đồng bộ chưa triển khai.
 - Bài 3.4 đã bổ sung validation, mã lỗi JSON, request ID, log và recovery. Vet, build, 5 hàm test và curl qua. Đã chọn C và tái hiện 201, 415, 415 khi đổi Content-Type.
-- Bài 3.5 đã thêm lọc, tìm kiếm, sắp xếp và phân trang. Vet, build và test với race detector qua. Benchmark 100.000 task trong RAM, trang 1 và 4.000 khoảng 43 ms mỗi lần. Đã chọn C, đo điểm nghẽn trước khi tăng CPU. Tiếp theo là Bài 4.1 về lưu trữ bền vững.
+- Bài 3.5 đã thêm lọc, tìm kiếm, sắp xếp và phân trang. Vet, build và test với race detector qua. Benchmark 100.000 task trong RAM, trang 1 và 4.000 khoảng 43 ms mỗi lần. Đã chọn C, đo điểm nghẽn trước khi tăng CPU.
+- Đã xác minh main trên GitHub trùng commit 4c60cb4 tổng kết Giai đoạn 3 qua SSH.
+- [Bài 4.1](exercises/phase-04/lesson-01/README.md) đã cài PostgreSQL 18.7 local và thử restart. Go mất task, personal_task_lab.persistence_demo giữ ID 1. Hai kho độc lập, chưa tích hợp Go. Đã thảo luận 3 câu và kiểm chứng hai phiên psql Read Committed thấy 0 rồi 1 dòng trước và sau commit.
+- [Bài 4.2](exercises/phase-04/lesson-02/README.md) đã thử tasks và task_tags. PostgreSQL chặn 5 ca sai, nhận task cấp ba. Đã rollback và kiểm tra schema thử không còn. Đã review UNIQUE, API User Service và tranh chấp CPU khi dùng chung PostgreSQL.
+- [Bài 4.3](exercises/phase-04/lesson-03/README.md) đã chạy CRUD và phân trang trên bảng tạm. INNER JOIN trả 3 dòng cho 2 task, LEFT JOIN trả 4 dòng cho 3 task. Dashboard có 1 done, 2 todo. Sửa khác chủ trả UPDATE 0. Đã rollback. Đã bổ sung đáp án cuối bài.
+- [Bài 4.4](exercises/phase-04/lesson-04/README.md) đã chạy rollback và hai phiên Read Committed. Đọc thường tạo 1 con có cha bị xóa mềm. FOR UPDATE khiến B chờ A, còn 0 vi phạm. Đã dọn schema. Đã kiểm chứng dự đoán khi B khóa trước, A thấy 1 con và hủy xóa. Đã giải thích outbox.
+- [Bài 4.5](exercises/phase-04/lesson-05/README.md) đã đo 1 triệu task. Thêm task_feed giảm trung vị đọc từ 25,612 xuống 0,018 ms, tăng ghi 20.000 dòng từ 33,783 lên 100,791 ms và thêm 47 MB. Đã rollback. Đã tổng kết 3 câu. Đồng ý thử index nếu đọc và ghi đều đạt mục tiêu.
+- [Bài 4.6](exercises/phase-04/lesson-06/README.md) đã chạy vet và 3 lượt pgxpool local, 100 yêu cầu mỗi cấu hình. Lượt 1 pool 10 chờ tối đa 75 ms có 40 thành công. Với sum, pool 20 và 40 có p95 tổng gần nhau. Đã đóng kết nối lab. Đã chốt ví dụ chia đều 4 kết nối mỗi instance, điều tra trước khi tăng pool và chọn B.
+- [Bài 4.7](exercises/phase-04/lesson-07/README.md) đã tạo personal_task_dev, migration 001, API dùng pgxpool 4 kết nối, timeout 2 giây, owner local-demo. Vet, build, race và tích hợp qua trên cluster tạm, gồm restart, 2 instance, 50 lượt xung đột, rollback, timeout và 503 khi DB dừng. Chưa xác thực. Đã thảo luận migration 002, liveness, readiness và Idempotency-Key.
+- [Bài 4.8](exercises/phase-04/lesson-08/README.md) đã mô phỏng outbox trong SQL. Mất xác nhận rồi gửi lại vẫn có 1 thông báo, hoàn thành lần nữa có 2. Đã tổng kết Giai đoạn 4, kiểm tra lại vet, build, race và tích hợp 50 lượt không vi phạm. Chưa tích hợp outbox thật. Đã thảo luận thông báo lỗi thời, độ trễ replica và mở rộng theo nhu cầu. Đã chọn A, tạo checkpoint và tiếp tục Giai đoạn 5.

@@ -1,0 +1,106 @@
+BEGIN
+CREATE SCHEMA
+SET
+SET
+CREATE TABLE
+CREATE VIEW
+INSERT 0 1000000
+ANALYZE
+CREATE VIEW
+CREATE FUNCTION
+SELECT 20
+ count |  max   |  min
+-------+--------+--------
+    20 | 999042 | 939042
+(1 row)
+
+ pg_size_pretty | pg_size_pretty
+----------------+----------------
+ 76 MB          | 21 MB
+(1 row)
+
+psql:exercises/phase-04/lesson-05/lab.sql:41: NOTICE:  primary only ms {25.612,29.937,26.135,25.552,25.294} median 25.612
+ measure
+---------
+
+(1 row)
+
+                                                              QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=16962.51..16964.84 rows=20 width=32) (actual time=26.606..30.126 rows=20.00 loops=1)
+   Buffers: shared hit=9799
+   ->  Gather Merge  (cost=16962.51..16999.08 rows=314 width=32) (actual time=26.605..30.123 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=9799
+         ->  Sort  (cost=15962.49..15962.81 rows=131 width=32) (actual time=24.306..24.308 rows=17.00 loops=3)
+               Sort Key: tasks.created_at DESC, tasks.id DESC
+               Sort Method: top-N heapsort  Memory: 27kB
+               Buffers: shared hit=9799
+               Worker 0:  Sort Method: top-N heapsort  Memory: 27kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 27kB
+               ->  Parallel Seq Scan on tasks  (cost=0.00..15959.00 rows=131 width=32) (actual time=0.095..24.233 rows=105.00 loops=3)
+                     Filter: ((deleted_at IS NULL) AND (owner_id = 'user-42'::text) AND (status = 'todo'::text))
+                     Rows Removed by Filter: 333228
+                     Buffers: shared hit=9709
+ Planning Time: 0.051 ms
+ Execution Time: 30.140 ms
+(18 rows)
+
+CREATE INDEX
+ pg_size_pretty
+----------------
+ 47 MB
+(1 row)
+
+psql:exercises/phase-04/lesson-05/lab.sql:47: NOTICE:  feed ms {0.020,0.018,0.018,0.018,0.018} median 0.018
+ measure
+---------
+
+(1 row)
+
+                                                           QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..80.32 rows=20 width=32) (actual time=0.010..0.016 rows=20.00 loops=1)
+   Buffers: shared hit=23
+   ->  Index Scan using task_feed on tasks  (cost=0.42..1258.71 rows=315 width=32) (actual time=0.010..0.014 rows=20.00 loops=1)
+         Index Cond: ((owner_id = 'user-42'::text) AND (status = 'todo'::text))
+         Index Searches: 1
+         Buffers: shared hit=23
+ Planning Time: 0.038 ms
+ Execution Time: 0.022 ms
+(8 rows)
+
+DO
+                                                              QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2834.49..2834.54 rows=20 width=32) (actual time=1.096..1.098 rows=20.00 loops=1)
+   Buffers: shared hit=945 read=6
+   ->  Sort  (cost=2834.49..2836.83 rows=937 width=32) (actual time=1.095..1.096 rows=20.00 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=945 read=6
+         ->  Bitmap Heap Scan on tasks  (cost=35.69..2809.56 rows=937 width=32) (actual time=0.233..0.968 rows=942.00 loops=1)
+               Recheck Cond: ((owner_id = 'user-42'::text) AND (deleted_at IS NULL))
+               Heap Blocks: exact=942
+               Buffers: shared hit=945 read=6
+               ->  Bitmap Index Scan on task_feed  (cost=0.00..35.45 rows=937 width=0) (actual time=0.124..0.125 rows=942.00 loops=1)
+                     Index Cond: (owner_id = 'user-42'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=3 read=6
+ Planning Time: 0.033 ms
+ Execution Time: 1.106 ms
+(16 rows)
+
+CREATE TABLE
+INSERT 0 1000000
+SELECT 100000
+psql:exercises/phase-04/lesson-05/lab.sql:81: NOTICE:  insert primary only ms {50.715,69.832,26.000,33.783,27.340}
+psql:exercises/phase-04/lesson-05/lab.sql:81: NOTICE:  insert feed ms {100.791,70.614,249.270,100.136,103.532}
+DO
+  count  |  count
+---------+---------
+ 1100000 | 1100000
+(1 row)
+
+ROLLBACK
